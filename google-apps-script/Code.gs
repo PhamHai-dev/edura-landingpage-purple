@@ -3,7 +3,7 @@ const TAB_ID = 0;
 const LEAD_ID_HEADER = '_ID đăng ký';
 const HEADERS = [
   'Mã tracking', 'Họ và tên', 'Trình độ tiếng Nhật', 'Số zalo', 'Link facebook',
-  'Email', 'Số điện thoại', 'Nơi ở', 'Thời gian đăng ký', 'UTM Source', 'UTM Medium',
+  'Thời gian đăng ký', 'UTM Source', 'UTM Medium',
   'UTM Campaign', 'UTM Content', 'UTM Term', LEAD_ID_HEADER
 ];
 
@@ -89,11 +89,10 @@ function sheetRow(lead, columns, width) {
   const values = {
     'Mã tracking': lead.koc_code,
     'Họ và tên': lead.name,
-    'Số zalo': lead.zalo_line,
+    'Trình độ tiếng Nhật': ({ NOT_STARTED: 'Chưa học', NOT_SURE: 'Chưa rõ' })[lead.japanese_level]
+      || lead.japanese_level,
+    'Số zalo': lead.zalo_phone ?? lead.zalo_line,
     'Link facebook': lead.facebook_url,
-    'Email': lead.email,
-    'Số điện thoại': lead.phone,
-    'Nơi ở': lead.residence === 'JP' ? 'Nhật Bản' : 'Việt Nam',
     'Thời gian đăng ký': Utilities.formatDate(new Date(lead.created_at), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd HH:mm:ss'),
     'UTM Source': lead.utm_source,
     'UTM Medium': lead.utm_medium,
