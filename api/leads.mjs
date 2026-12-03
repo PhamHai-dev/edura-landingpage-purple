@@ -1,7 +1,5 @@
 import { leadStorage, requestIdPattern } from '../lib/kaiwa-storage.mjs';
 
-const japaneseLevels = new Set(['NOT_STARTED', 'N5', 'N4', 'N3', 'N2', 'N1', 'NOT_SURE']);
-
 function json(res, status, body) {
   res.setHeader('Cache-Control', 'no-store');
   return res.status(status).json(body);
@@ -48,13 +46,17 @@ export default async function handler(req, res) {
   const body = req.body ?? {};
   const id = field(body.requestId, 36);
   const name = field(body.name, 120);
-  const japaneseLevel = field(body.japaneseLevel, 16);
-  const zaloPhone = field(body.zaloPhone, 32);
+  const email = field(body.email, 254);
+  const phone = field(body.phone, 32);
+  const residence = field(body.residence, 2);
+  const zaloPhone = field(body.zaloPhone ?? body.zaloLine, 32);
   const facebookUrl = facebookLink(body.facebookUrl);
   const code = field(body.kocCode, 64).toUpperCase();
   const kocCode = /^[A-Z0-9][A-Z0-9_-]{0,63}$/.test(code) ? code : null;
 
-  if (!requestIdPattern.test(id) || !name || !japaneseLevels.has(japaneseLevel) || !isPhone(zaloPhone)) {
+  if (!requestIdPattern.test(id) || !name ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      !isPhone(phone) || !['VN', 'JP'].includes(residence) || !isPhone(zaloPhone)) {
     return json(res, 400, { code: 'INVALID_LEAD' });
   }
   if (facebookUrl === undefined) return json(res, 400, { code: 'INVALID_FACEBOOK_URL' });
@@ -62,7 +64,7 @@ export default async function handler(req, res) {
   const storage = leadStorage();
   if (!storage) return json(res, 503, { code: 'LEAD_STORAGE_NOT_CONFIGURED' });
 
-  const lead = { id, name, japanese_level: japaneseLevel, zalo_phone: zaloPhone };
+  const lead = { id, name, email, phone, residence, zalo_line: zaloPhone };
   if (facebookUrl) lead.facebook_url = facebookUrl;
   if (kocCode) lead.koc_code = kocCode;
   for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
