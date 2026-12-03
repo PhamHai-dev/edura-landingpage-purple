@@ -40,7 +40,7 @@ form.addEventListener('submit', async event => {
     }
 
     if (result.code === 'INVALID_LEAD') {
-      status.textContent = 'Vui lòng kiểm tra lại thông tin và số điện thoại.';
+      status.textContent = 'Vui lòng kiểm tra họ tên, trình độ tiếng Nhật và số Zalo.';
     } else if (result.code === 'INVALID_FACEBOOK_URL') {
       status.textContent = 'Vui lòng nhập link Facebook hợp lệ.';
     } else {

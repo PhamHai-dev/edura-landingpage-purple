@@ -3,7 +3,7 @@ import { leadStorage, requestIdPattern } from '../lib/kaiwa-storage.mjs';
 
 const BATCH_SIZE = 100;
 const columns = [
-  'id', 'created_at', 'name', 'email', 'phone', 'residence', 'zalo_line', 'facebook_url',
+  'id', 'created_at', 'name', 'japanese_level', 'zalo_phone', 'facebook_url',
   'koc_code', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'
 ];
 
