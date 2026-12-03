@@ -4,6 +4,12 @@ const status = document.querySelector('#kaiwa-form-status');
 let previousPayload;
 let requestId;
 
+const query = new URLSearchParams(window.location.search);
+const tracking = { kocCode: query.get('koc') || '' };
+for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
+  if (query.has(key)) tracking[key] = query.get(key);
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (button.disabled) return;
@@ -23,7 +29,7 @@ form.addEventListener('submit', async event => {
     const response = await fetch(form.action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...payload, requestId }),
+      body: JSON.stringify({ ...payload, requestId, ...tracking }),
       signal: AbortSignal.timeout(12000)
     });
     const result = await response.json();
@@ -35,6 +41,8 @@ form.addEventListener('submit', async event => {
 
     if (result.code === 'INVALID_LEAD') {
       status.textContent = 'Vui lòng kiểm tra lại thông tin và số điện thoại.';
+    } else if (result.code === 'INVALID_FACEBOOK_URL') {
+      status.textContent = 'Vui lòng nhập link Facebook hợp lệ.';
     } else {
       status.textContent = 'Chưa thể gửi đăng ký. Vui lòng thử lại.';
     }
